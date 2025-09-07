@@ -2,26 +2,39 @@
 pragma solidity ^0.8.20;
 
 import "forge-std/Script.sol";
-import {Token} from "../src/Token.sol";
-import {Vault} from "../src/Vault.sol";
+import {PiggySats} from "../src/PiggySats.sol";
 
 contract Deploy is Script {
     function run() external {
-        // Load private key from env
+        // Load private key from environment variable
         uint256 pk = vm.envUint("PRIVATE_KEY");
+
+        // Validate private key
+        require(pk != 0, "Invalid private key: PRIVATE_KEY not set or invalid");
+
+        // Derive deployer address
+        address deployer = vm.addr(pk);
+        require(deployer != address(0), "Invalid deployer address derived from private key");
+
+        // Load contribution amount from environment variable (optional)
+        uint256 contributionAmount = vm.envOr("CONTRIBUTION_AMOUNT", uint256(100));
+
+        // Create participants array (single address for now)
+        address[] memory participants = new address[](1);
+        participants[0] = deployer;
+
+        // Start broadcasting transactions
         vm.startBroadcast(pk);
 
-        Token token = new Token();
-        // RedStone BTC/USD oracle address on Citrea testnet
-        address oracle = 0xc555c100DB24dF36D406243642C169CC5A937f09;
-        Vault vault = new Vault(address(token), oracle);
+        // Deploy PiggySats contract
+        PiggySats piggySats = new PiggySats(participants, contributionAmount);
 
-        console.log("Token address:", address(token));
-        console.log("Vault address:", address(vault));
-
-        // Seed the vault with some tokens for faucet to work
-        token.transfer(address(vault), token.totalSupply());
-
+        // Stop broadcasting
         vm.stopBroadcast();
+
+        // Log deployment details
+        console.log("PiggySats deployed at:", address(piggySats));
+        console.log("Deployer address:", deployer);
+        console.log("Contribution amount:", contributionAmount);
     }
 }

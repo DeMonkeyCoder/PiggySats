@@ -8,7 +8,6 @@ cache_path = "cache"
 broadcast = "broadcast"
 remappings = [
     "forge-std/=lib/forge-std/src/",
-    "openzeppelin-contracts/=lib/openzeppelin-contracts/contracts/"
 ]
 solc_version = "0.8.20"
 optimizer = true
